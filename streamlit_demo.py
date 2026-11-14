@@ -5,69 +5,92 @@
 # 4. Open a Simple Browswer with View --> Command Palette --> Simple Browser: Show
 # 5. use the URL from prior steps as intput into this simple browser
 
-
+#------IMPORTS------------
 import streamlit as st
 import altair as alt
- 
-st.title('Streamlit App for IS445: ID17001')
 
-st.text("The URL for this app is: https://ahui8-is445-lab8.streamlit.app/")
+#--------TITLES-------------
+st.set_page_config(layout="wide")
+st.title('Streamlit App for IS445: HW_06')
+
+st.text("The URL for this app is: https://ahui8-is445-demo.streamlit.app/")
 st.text("The URL for its GitHub repo is: https://github.com/Andy-Hui05/is445_demo")
 
-source = "https://cdn.jsdelivr.net/npm/vega-datasets@v1.29.0/data/seattle-weather.csv"
+source = "https://raw.githubusercontent.com/UIUC-iSchool-DataViz/is445_data/main/building_inventory.csv"
 
+#-------COLOR SCALE----------
 scale = alt.Scale(
-    domain=["sun", "fog", "drizzle", "rain", "snow"],
-    range=["#e7ba52", "#a7a7a7", "#aec7e8", "#1f77b4", "#9467bd"],
+    domain = ["In Use", "Abandon", "In Progress"],
+    range = ["#1f77b4", "#e7ba52", "#9467bd"],
 )
-color = alt.Color("weather:N", scale=scale)
-
+color = alt.Color("Bldg Status:N", scale=scale)
+#------INTERACTIVITY----------
 # We create two selections:
 # - a brush that is active on the top panel
-# - a multi-click that is active on the bottom panel
 brush = alt.selection_interval(encodings=["x"])
-click = alt.selection_point(encodings=["color"])
-
-# Top panel is scatter plot of temperature vs time
+# - a multi-click that is active on the bottom panel
+click = alt.selection_point(encodings=["y"])
+leg = alt.selection_point(fields=["Bldg Status"], bind="legend")
+#-----PLOT 1-----------
 points = (
-    alt.Chart()
-    .mark_point()
+    alt.Chart(source)
+    .mark_circle(opacity = 0.6)
     .encode(
-        alt.X("monthdate(date):T", title="Date (Month Year)"),
+        alt.X("Year Constructed:Q", title = "Year Constructed", scale = alt.Scale(zero=False), axis = alt.Axis(format="d")),
         alt.Y(
-            "temp_max:Q",
-            title="Maximum Daily Temperature (C)",
-            scale=alt.Scale(domain=[-5, 40]),
+            "Square Footage:Q",
+            title="Square Footage (sq ft)",
+            scale=alt.Scale(type = "log", domain=[5, 1500000]),
+            axis=alt.Axis(values = [10, 100, 1000, 10000, 100000, 1000000]),
         ),
-        color=alt.condition(brush, color, alt.value("lightgray")),
-        size=alt.Size("precipitation:Q", scale=alt.Scale(range=[5, 200])),
+        color = alt.condition(brush, color, alt.value("lightgray")),
+        opacity = alt.condition(leg, alt.value(0.8), alt.value(0.05)),
+        order = alt.Order("Bldg Status:N", sort = "descending")
     )
-    .properties(width=550, height=300)
-    .add_params(brush)
-    .transform_filter(click)
+    .transform_filter("datum['Year Constructed'] > 1800")
+    .properties(title = "Chart 1: Building Status based on Size and Construction Date", width = 550, height = 300)
+    .add_params(brush, leg)
 )
 
-# Bottom panel is a bar chart of weather type
+st.altair_chart(points, width="stretch")
+
+#describes what features you are highlighting with your viz,
+#the design choices you made (choices of scales, marks, colors, etc) to 
+#visualize your data appropriately, and what you would like to change if 
+#you had more time
+
+st.text("Chart1: While creating this graph, I took a lot of inspiration from the previous setup charts " \
+"as they provided a good guideline for how the webpage should look like. (I didn't feel like using other colors & the general guide looked good) " \
+"Due to this I was inspired to use a scatterplot. " \
+"The scatterplot focuses on displaying information on the status of the building and it's age and size. " \
+"While making this scatter plot, I created it barebones and I realized it had a lot of issues. The size of the chart varies " \
+"immensely and it started at 0 which made the graph far compressed at the end. It also formatted the year incorrectly. " \
+"Which is why I added the 'scale' and 'axis' in alt.X, additionally everything was hugging the floor which is why I had to use the log scale. " \
+"There where also a lot of mistakes within the data, as so many buildings where at the '0' year mark so I filtered those out. " \
+"Regardless there where so many points of buildings 'In Use' that it blocked out the others so I added an ordering so 'abandoned' buildings " \
+"where at the top. I also wanted to add an interactivity so when clicking the legend, all the other non-selected variables become more " \
+"opaque so the selected variable is more visible. I also wished to make the graphs larger, so I added in a line that would set them to 'wide'.")
+#----PLOT 2------------
 bars = (
-    alt.Chart()
+    alt.Chart(source)
     .mark_bar()
     .encode(
-        x="count()",
-        y="weather:N",
-        color=alt.condition(click, color, alt.value("lightgray")),
+        x = alt.X("count()", title="Number of Buildings"),
+        y = alt.Y("Usage Description:N", sort = "-x"),
+        opacity = alt.condition(click, alt.value(1), alt.value(0.3)),
     )
-    .transform_filter(brush)
-    .properties(
-        width=550,
-    )
+    .properties(title = "Chart 2: Number of Buildings based on Primary Usage", width = 550)
     .add_params(click)
 )
 
-chart = alt.vconcat(points, bars, data=source, title="Seattle Weather - 2019 to 2023")
+st.altair_chart(bars, width="stretch")
 
-tab1, tab2 = st.tabs(["Streamlit theme (default)", "Altair native theme"])
-
-with tab1:
-    st.altair_chart(chart, theme="streamlit", use_container_width=True)
-with tab2:
-    st.altair_chart(chart, theme=None, use_container_width=True)
+#describes what features you are highlighting with your viz,
+#the design choices you made (choices of scales, marks, colors, etc) to 
+#visualize your data appropriately, and what you would like to change if 
+#you had more time
+st.text("Chart2: Whilst making this Chart I wanted to showcase what buildings are most used for. Due to that " \
+"I decided to make a bar chart with the building count as X and the building type as Y. For this chart I wanted " \
+"to keep it relatively simple so I didn't choose to add any color and kept the scaling normal. But I did want to " \
+"have the buildings go from most to least, so I sorted it by '-x'. I also wanted to make it a bit interactive, so that" \
+"users can click on a bar and it would be highlighted.")
