@@ -47,7 +47,7 @@ points = (
         opacity = alt.condition(leg, alt.value(0.8), alt.value(0.05)),
         order = alt.Order("Bldg Status:N", sort = "descending")
     )
-    .transform_filter("datum['Year Constructed'] > 1800")
+    .transform_filter("datum['Year Constructed'] > 1700 && datum['Square Footage'] > 0")
     .properties(title = "Chart 1: Building Status based on Size and Construction Date", width = 550, height = 300)
     .add_params(brush, leg)
 )
@@ -66,7 +66,8 @@ st.text("Chart1: While creating this graph, I took a lot of inspiration from the
 "While making this scatter plot, I created it barebones and I realized it had a lot of issues. The size of the chart varies " \
 "immensely and it started at 0 which made the graph far compressed at the end. It also formatted the year incorrectly. " \
 "Which is why I added the 'scale' and 'axis' in alt.X, additionally everything was hugging the floor which is why I had to use the log scale. " \
-"There where also a lot of mistakes within the data, as so many buildings where at the '0' year mark so I filtered those out. " \
+"There where also a lot of mistakes within the data, as so many buildings where at the '0' year mark so I filtered those out in addition to the buildings "\
+"with a square footage of '0'. " \
 "Regardless there where so many points of buildings 'In Use' that it blocked out the others so I added an ordering so 'abandoned' buildings " \
 "where at the top. I also wanted to add an interactivity so when clicking the legend, all the other non-selected variables become more " \
 "opaque so the selected variable is more visible. I also wished to make the graphs larger, so I added in a line that would set them to 'wide'.")
