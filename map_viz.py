@@ -12,16 +12,6 @@ alt.data_transformers.disable_max_rows()
 
 DATA = Path(__file__).parent
 meteorites = pd.read_csv(DATA / "Meteorite_Landings.csv")
-#----TESTING----
-st.write(os.listdir(DATA))
-st.write("1. loaded meteorites", meteorites.shape)
-
-# ...right after the line: df["Country"] = matched["country"]
-st.write("2. spatial join done", df.shape)
-
-# ...right before st.altair_chart(...)
-st.write("3. chart built")
-#----TESTING----
 
 # fixing a typo error for the year of one of the meteorites
 meteorites.loc[meteorites["id"] == 57150, "year"] = 2010.0
@@ -142,6 +132,18 @@ chart = (base + data_points).project(
     title = alt.Title("Meteorite Landings Across the Globe", fontSize=20), 
     padding={"left": 10, "right": 240, "top": 40, "bottom": 10},
     autosize="none").add_params(year_slider, interval_dropdown, mass_unit)
+
+
+#----TESTING----
+st.write(os.listdir(DATA))
+st.write("1. loaded meteorites", meteorites.shape)
+
+# ...right after the line: df["Country"] = matched["country"]
+st.write("2. spatial join done", df.shape)
+
+# ...right before st.altair_chart(...)
+st.write("3. chart built")
+#----TESTING----
 
 # Display the visualization in Streamlit
 st.altair_chart(chart, width="content", theme=None)
