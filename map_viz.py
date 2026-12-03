@@ -144,6 +144,6 @@ st.write("2. spatial join done", df.shape)
 # ...right before st.altair_chart(...)
 st.write("3. chart built")
 #----TESTING----
-
+st.altair_chart(base.project(type="equalEarth").properties(width=800, height=400))
 # Display the visualization in Streamlit
 st.altair_chart(chart, width="content", theme=None)
