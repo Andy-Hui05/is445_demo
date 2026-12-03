@@ -3,14 +3,15 @@ import geopandas as gpd
 import os
 import altair as alt
 import streamlit as st
+from pathlib import Path
 
 st.set_page_config(layout="wide")
 st.title('Streamlit App for IS445: Final Project 3.1')
 st.write("TESTING: Running updated final project file")
 alt.data_transformers.disable_max_rows()
 
-
-meteorites = pd.read_csv("Meteorite_Landings.csv")
+DATA = Path(__file__).parent
+meteorites = pd.read_csv(DATA / "Meteorite_Landings.csv")
 
 # fixing a typo error for the year of one of the meteorites
 meteorites.loc[meteorites["id"] == 57150, "year"] = 2010.0
@@ -24,7 +25,7 @@ df = df.dropna()
 
 
 # Augmenting the dataset with the country they have been found on based on Lat and Long -> Contextual dataset
-b = pd.read_csv('world_country_boundaries.csv')
+b = pd.read_csv(DATA / "world_country_boundaries.csv")
 borders = gpd.GeoDataFrame(b[['country', 'continent']],
     geometry=gpd.GeoSeries.from_wkt(b.boundary_wkt), crs='EPSG:4326')
 borders['geometry'] = borders.geometry.make_valid()
