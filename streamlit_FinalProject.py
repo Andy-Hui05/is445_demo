@@ -5,13 +5,26 @@
 # 4. Open a Simple Browswer with View --> Command Palette --> Simple Browser: Show
 # 5. use the URL from prior steps as intput into this simple browser
 
-#------IMPORTS------------
 import streamlit as st
 import altair as alt
+import streamlit.components.v1 as components
 
-# IMPORT FOR THE MAIN VISUALIZATION
 from map_viz import chart as meteorite_map
 
+st.set_page_config(layout="wide")
+
+st.title("Streamlit App for IS445: Final Project 3.1")
+
+st.write("TESTING: Running updated final project file")
+
+# METEORITE MAP
+components.html(
+    meteorite_map.to_html(),
+    height=950,
+    scrolling=True
+)
+
+st.write("TESTING: Finished rendering map")
 #--------TITLES-------------
 st.set_page_config(layout="wide")
 st.title('Streamlit App for IS445: Final Project 3.1')
