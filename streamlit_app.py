@@ -8,6 +8,7 @@
 
 import streamlit as st
 import altair as alt
+from map_viz import chart
  
 st.title('Streamlit App for IS445: ID17001')
 

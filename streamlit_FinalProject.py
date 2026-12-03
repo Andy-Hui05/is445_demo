@@ -9,6 +9,9 @@
 import streamlit as st
 import altair as alt
 
+# IMPORT FOR THE MAIN VISUALIZATION
+from map_viz import chart as meteorite_map
+
 #--------TITLES-------------
 st.set_page_config(layout="wide")
 st.title('Streamlit App for IS445: Final Project 3.1')
@@ -17,6 +20,10 @@ st.text("The URL for this app is: https://ahui8-is445-final.streamlit.app/")
 st.text("The URL for its GitHub repo is: https://github.com/Andy-Hui05/is445_demo")
 
 source = "insert csv file path here"
+
+#-----METEORITE MAP-----------
+st.altair_chart(meteorite_map, width="content", theme=None)
+
 
 #-------COLOR SCALE----------
 scale = alt.Scale(
