@@ -15,7 +15,7 @@ st.set_page_config(layout="wide")
 
 st.title("Streamlit App for IS445: Final Project 3.1")
 
-st.write("TESTING: Running updated final project file")
+st.write("TESTING: HTML rendering version 2")
 
 # METEORITE MAP
 components.html(
