@@ -11,12 +11,12 @@ import altair as alt
 
 #--------TITLES-------------
 st.set_page_config(layout="wide")
-st.title('Streamlit App for IS445: HW_06')
+st.title('Streamlit App for IS445: Final Project 3.1')
 
-st.text("The URL for this app is: https://ahui8-is445-demo.streamlit.app/")
+st.text("The URL for this app is: https://ahui8-is445-final.streamlit.app/")
 st.text("The URL for its GitHub repo is: https://github.com/Andy-Hui05/is445_demo")
 
-source = "https://raw.githubusercontent.com/UIUC-iSchool-DataViz/is445_data/main/building_inventory.csv"
+source = "insert csv file path here"
 
 #-------COLOR SCALE----------
 scale = alt.Scale(
@@ -59,18 +59,7 @@ st.altair_chart(points, width="stretch")
 #visualize your data appropriately, and what you would like to change if 
 #you had more time
 
-st.text("Chart1: While creating this graph, I took a lot of inspiration from the previous setup charts " \
-"as they provided a good guideline for how the webpage should look like. (I didn't feel like using other colors & the general guide looked good) " \
-"Due to this I was inspired to use a scatterplot. " \
-"The scatterplot focuses on displaying information on the status of the building and it's age and size. " \
-"While making this scatter plot, I created it barebones and I realized it had a lot of issues. The size of the chart varies " \
-"immensely and it started at 0 which made the graph far compressed at the end. It also formatted the year incorrectly. " \
-"Which is why I added the 'scale' and 'axis' in alt.X, additionally everything was hugging the floor which is why I had to use the log scale. " \
-"There where also a lot of mistakes within the data, as so many buildings where at the '0' year mark so I filtered those out in addition to the buildings "\
-"with a square footage of '0'. " \
-"Regardless there where so many points of buildings 'In Use' that it blocked out the others so I added an ordering so 'abandoned' buildings " \
-"where at the top. I also wanted to add an interactivity so when clicking the legend, all the other non-selected variables become more " \
-"opaque so the selected variable is more visible. I also wished to make the graphs larger, so I added in a line that would set them to 'wide'.")
+st.text("...")
 #----PLOT 2------------
 bars = (
     alt.Chart(source)
@@ -90,8 +79,4 @@ st.altair_chart(bars, width="stretch")
 #the design choices you made (choices of scales, marks, colors, etc) to 
 #visualize your data appropriately, and what you would like to change if 
 #you had more time
-st.text("Chart2: Whilst making this Chart I wanted to showcase what buildings are most used for. Due to that " \
-"I decided to make a bar chart with the building count as X and the building type as Y. For this chart I wanted " \
-"to keep it relatively simple so I didn't choose to add any color and kept the scaling normal. But I did want to " \
-"have the buildings go from most to least, so I sorted it by '-x'. I also wanted to make it a bit interactive, so that" \
-"users can click on a bar and it would be highlighted.")
+st.text("...")
