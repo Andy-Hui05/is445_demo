@@ -48,7 +48,7 @@ points = (
         order = alt.Order("Bldg Status:N", sort = "descending")
     )
     .transform_filter("datum['Year Constructed'] > 1700 && datum['Square Footage'] > 0")
-    .properties(title = "Chart 1: Building Status based on Size and Construction Date", width = 550, height = 300)
+    .properties(title = "Name", width = 550, height = 300)
     .add_params(brush, leg)
 )
 
@@ -69,7 +69,7 @@ bars = (
         y = alt.Y("Usage Description:N", sort = "-x"),
         opacity = alt.condition(click, alt.value(1), alt.value(0.3)),
     )
-    .properties(title = "Chart 2: Number of Buildings based on Primary Usage", width = 550)
+    .properties(title = "Name", width = 550)
     .add_params(click)
 )
 
