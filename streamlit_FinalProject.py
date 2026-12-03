@@ -15,6 +15,7 @@ from map_viz import chart as meteorite_map
 #--------TITLES-------------
 st.set_page_config(layout="wide")
 st.title('Streamlit App for IS445: Final Project 3.1')
+st.write("TEST: Running updated final project file")
 
 st.text("The URL for this app is: https://ahui8-is445-final.streamlit.app/")
 st.text("The URL for its GitHub repo is: https://github.com/Andy-Hui05/is445_demo")
