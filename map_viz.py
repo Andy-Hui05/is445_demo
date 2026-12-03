@@ -29,7 +29,7 @@ borders = gpd.GeoDataFrame(b[['country', 'continent']],
     geometry=gpd.GeoSeries.from_wkt(b.boundary_wkt), crs='EPSG:4326')
 borders['geometry'] = borders.geometry.make_valid()
 
-df = pd.read_csv('Meteorite_Landings.csv').dropna(subset=['reclat', 'reclong'])
+df = df.dropna(subset=['reclat', 'reclong'])
 df = df[((df.reclat != 0) | (df.reclong != 0)) & df.reclong.between(-180, 180)]
 points = gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df.reclong, df.reclat), crs='EPSG:4326')
 
@@ -131,3 +131,6 @@ chart = (base + data_points).project(
     title = alt.Title("Meteorite Landings Across the Globe", fontSize=20), 
     padding={"left": 10, "right": 240, "top": 40, "bottom": 10},
     autosize="none").add_params(year_slider, interval_dropdown, mass_unit)
+
+# Display the visualization in Streamlit
+st.altair_chart(chart, width="content", theme=None)
