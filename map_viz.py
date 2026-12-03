@@ -12,6 +12,7 @@ alt.data_transformers.disable_max_rows()
 
 DATA = Path(__file__).parent
 meteorites = pd.read_csv(DATA / "Meteorite_Landings.csv")
+st.write(os.listdir(DATA))
 
 # fixing a typo error for the year of one of the meteorites
 meteorites.loc[meteorites["id"] == 57150, "year"] = 2010.0
