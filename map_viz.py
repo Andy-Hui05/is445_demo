@@ -2,6 +2,11 @@ import pandas as pd
 import geopandas as gpd
 import os
 import altair as alt
+import streamlit as st
+
+st.set_page_config(layout="wide")
+st.title('Streamlit App for IS445: Final Project 3.1')
+st.write("TESTING: Running updated final project file")
 alt.data_transformers.disable_max_rows()
 
 
