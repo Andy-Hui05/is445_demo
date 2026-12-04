@@ -187,11 +187,11 @@ map_chart = (base + data_points).project(
 st.altair_chart(map_chart,width="content", theme=None)
 st.altair_chart(mass_histogram,width="content", theme=None)
 
-## Trying this 
-# import streamlit.components.v1 as components
+# Trying this 
+import streamlit.components.v1 as components
 
-# components.html(
-#     chart.to_html(),
-#     height=900,
-#     scrolling=True
-# )
+components.html(
+    chart.to_html(),
+    height=900,
+    scrolling=True
+)
