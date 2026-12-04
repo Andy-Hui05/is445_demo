@@ -174,7 +174,7 @@ st.altair_chart(mass_histogram,width="content", theme=None)
 import streamlit.components.v1 as components
 
 components.html(
-    chart.to_html(),
+    map_chart.to_html(),
     height=900,
     scrolling=True
 )
