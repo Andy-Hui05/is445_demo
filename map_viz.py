@@ -84,6 +84,14 @@ mass_unit = alt.param(
     )
 )
 
+# select country interaction
+country_selection = alt.selection_point(
+    fields = ['Country'],
+    name = 'CountrySelection',
+    empty = True,
+    clear = 'dblclick'
+)
+
 # this data points was updated to allow users to select the weight scale of their choice and the original grams may not be intutive to everyone
 data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
     converted_mass="datum[mass_unit]"
@@ -108,7 +116,10 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
         legendX=1220,
         legendY=120,
         titleAnchor="start",
-    )
+    ), opacity=alt.condition(
+    country_selection,
+    alt.value(1),
+    alt.value(0.25))
     ),
     tooltip=[
         alt.Tooltip("name:N", title="Meteorite Name"),
@@ -119,10 +130,40 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
 ).transform_filter(
     (alt.datum.year >= year_slider - interval_dropdown - 1) &
     (alt.datum.year <= year_slider)
+).add_params(country_selection)
+
+# mass histogram
+mass_histogram = alt.Chart(df).transform_calculate(
+    converted_mass="datum[mass_unit]"
+).transform_filter(
+    (alt.datum.year >= year_slider - interval_dropdown - 1) &
+    (alt.datum.year <= year_slider)
+).transform_filter(
+    country_selection
+).mark_bar(
+    color="steelblue",
+    opacity=0.8
+).encode(
+    x=alt.X(
+        "converted_mass:Q",
+        bin=alt.Bin(maxbins=30),
+        title="Meteorite Mass"
+    ),
+    y=alt.Y(
+        "count():Q",
+        title="Number of Meteorites"
+    ),
+    tooltip=[
+        alt.Tooltip("count():Q", title="Number of Meteorites"),
+        alt.Tooltip("converted_mass:Q", title="Mass Range")
+    ]
+).properties(
+    width=1200,
+    height=300,
+    title="Distribution of Meteorite Masses"
 )
 
-
-chart = (base + data_points).project(
+map_chart = (base + data_points).project(
     type = "equalEarth").properties(
     width = 1200, 
     height = 650,
@@ -130,15 +171,26 @@ chart = (base + data_points).project(
     padding={"left": 10, "right": 240, "top": 40, "bottom": 10},
     autosize="none").add_params(year_slider, interval_dropdown, mass_unit)
 
+chart = alt.vconcat(
+    map_chart,
+    histogram
+).add_params(
+    year_slider,
+    interval_dropdown,
+    mass_unit,
+    country_selection
+).resolve_scale(
+    color="independent"
+)
+
 # Display the visualization in Streamlit
 st.altair_chart(chart,width="content", theme=None)
 
-
 ## Trying this 
-import streamlit.components.v1 as components
+# import streamlit.components.v1 as components
 
-components.html(
-    chart.to_html(),
-    height=900,
-    scrolling=True
-)
+# components.html(
+#     chart.to_html(),
+#     height=900,
+#     scrolling=True
+# )
