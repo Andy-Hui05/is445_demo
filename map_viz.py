@@ -168,15 +168,15 @@ map_chart = (base + data_points).project(
 
 chart = alt.vconcat(
     map_chart,
-    mass_histogram
-).add_params(
-    year_slider,
-    interval_dropdown,
-    mass_unit,
-    country_selection
-).resolve_scale(
-    color="independent"
-)
+    mass_histogram)
+# ).add_params(
+#     year_slider,
+#     interval_dropdown,
+#     mass_unit,
+#     country_selection
+# ).resolve_scale(
+#     color="independent"
+# )
 
 # Display the visualization in Streamlit
 st.altair_chart(map_chart,width="content", theme=None)
