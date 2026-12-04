@@ -147,3 +147,11 @@ st.write("3. chart built")
 st.altair_chart(base.project(type="equalEarth").properties(width=800, height=400))
 # Display the visualization in Streamlit
 st.altair_chart(chart, width="content", theme=None)
+
+simple = (
+    base + alt.Chart(df).mark_circle(size=40).encode(
+        latitude="reclat:Q", longitude="reclong:Q"
+    )
+).project(type="equalEarth").properties(width=800, height=400)
+
+st.altair_chart(simple, theme=None)
