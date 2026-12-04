@@ -115,7 +115,7 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
         legendX=1220,
         legendY=120,
         titleAnchor="start",
-    ),
+    )),
     tooltip=[
         alt.Tooltip("name:N", title="Meteorite Name"),
         alt.Tooltip("Country:N", title="Country Found"),
