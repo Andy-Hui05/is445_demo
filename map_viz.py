@@ -171,20 +171,21 @@ map_chart = (base + data_points).project(
     padding={"left": 10, "right": 240, "top": 40, "bottom": 10},
     autosize="none").add_params(year_slider, interval_dropdown, mass_unit)
 
-chart = alt.vconcat(
-    map_chart,
-    mass_histogram
-).add_params(
-    year_slider,
-    interval_dropdown,
-    mass_unit,
-    country_selection
-).resolve_scale(
-    color="independent"
-)
+# chart = alt.vconcat(
+#     map_chart,
+#     mass_histogram
+# ).add_params(
+#     year_slider,
+#     interval_dropdown,
+#     mass_unit,
+#     country_selection
+# ).resolve_scale(
+#     color="independent"
+# )
 
 # Display the visualization in Streamlit
-st.altair_chart(chart,width="content", theme=None)
+st.altair_chart(map_chart,width="content", theme=None)
+st.altair_chart(mass_histogram,width="content", theme=None)
 
 ## Trying this 
 # import streamlit.components.v1 as components
