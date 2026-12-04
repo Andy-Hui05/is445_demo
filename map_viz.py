@@ -59,14 +59,39 @@ world = alt.topo_feature(
     "countries"
 )
 
-## DARIA THIS IS WHAT NEEDS TO BE CHANGED
-year_slider = alt.param(value = 2000, 
-    bind = alt.binding_range(
-        min = 860, 
-        max = 2013, 
-        step = 1, 
-        name = "Year: ")
-)
+## YEAR SLIDER (adapted from our Part 2 dashboard): a drag-the-dot slider built from small layered charts
+# one row for every year the dot can stop on, 1800 to 2013 (meteorites from before 1800 are always shown)
+year_table = pd.DataFrame({"year": list(range(1800, 2014))})
+
+# remembers which year the dot is on; nearest = snaps to the closest year; the dot starts at 2013 (all meteorites)
+slider = alt.selection_point(name="slider", fields=["year"], nearest=True, clear=False,
+    value=[{"year": 2013}], on="mousedown, [mousedown, mouseup] > mousemove")
+
+# short formula that reads the chosen year; the map and the mass histogram use it in their filters
+YEAR = "(isDefined(slider.year) ? slider.year[0] : 2013)"
+
+track = alt.Chart(pd.DataFrame({"start": [1800], "end": [2013]})).mark_rule(
+    strokeWidth=6, color="#d0d7de", strokeCap="round").encode(
+    x=alt.X("start:Q", scale=alt.Scale(domain=[1790, 2023]), axis=None), x2="end:Q")
+
+tick_years = pd.DataFrame({"year": list(range(1800, 2013, 20)) + [2013]})
+ticks = alt.Chart(tick_years).mark_tick(thickness=2, size=20, color="#555").encode(x="year:Q")
+tick_labels = alt.Chart(tick_years).mark_text(dy=22, fontSize=14).encode(
+    x="year:Q", text=alt.Text("year:Q", format="d"))
+
+dot = alt.Chart(year_table).transform_filter(slider).mark_circle(
+    size=330, color="#1f5fbf", stroke="white", strokeWidth=2).encode(x="year:Q")
+dot_label = alt.Chart(year_table).transform_filter(slider).transform_calculate(
+    words="'Up to ' + datum.year").mark_text(
+    dy=-24, fontSize=16, fontWeight="bold", color="#1f5fbf").encode(x="year:Q", text="words:N")
+
+# almost invisible dots on top that catch the mouse (this is where the selection is attached)
+catcher = alt.Chart(year_table).mark_circle(opacity=0.01, size=900, color="white").encode(
+    x="year:Q").add_params(slider)
+
+year_slider_chart = (track + ticks + tick_labels + dot + dot_label + catcher).properties(
+    width=1000, height=90,
+    title=alt.Title("Drag the dot to pick a year: the map and the mass chart show meteorites up to that year", fontSize=16))
 
 # adding dropdown that will allow users to select which weight scale they want to view the graph in -> default is the original grams
 mass_unit = alt.param(
@@ -116,7 +141,7 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
         alt.Tooltip("year:Q", title="Year Landed")
     ]
 ).transform_filter(
-    (alt.datum.year <= year_slider)
+    f"isValid(datum.year) && datum.year <= {YEAR}"
 )
 
 map_chart = (base + data_points).project(
@@ -124,14 +149,15 @@ map_chart = (base + data_points).project(
     width = 1000, 
     height = 650,
     title = alt.Title("Meteorite Landings Across the Globe", fontSize=20)
-).add_params(year_slider, mass_unit,country_selection)
+).add_params(mass_unit, country_selection)
 
 # CONTEXT VISUALIZATION 1: MASS HISTOGRAM
 mass_histogram = alt.Chart(df).transform_calculate(
     converted_mass="datum[mass_unit]"
 ).transform_filter(
-    (alt.datum.year <= year_slider),
-    (alt.datum.converted_mass <= 1000)
+    f"datum.year <= {YEAR}"
+).transform_filter(
+    alt.datum.converted_mass <= 1000
 ).transform_filter(
     country_selection
 ).mark_bar(
@@ -195,7 +221,7 @@ top20 = (
 )
 
 country_bar = alt.Chart(df).transform_filter(
-    alt.datum.year <= year_slider
+    f"isValid(datum.year) && datum.year <= {YEAR}"
 ).transform_filter(
     alt.FieldOneOfPredicate(field="Country", oneOf=top20)
 ).mark_bar().encode(
@@ -217,6 +243,7 @@ country_selection
 # PUTTING PLOTS TOGETHER AND ACTUALLY SHOWING THEM
 chart = alt.vconcat(
     map_chart,
+    year_slider_chart,
     alt.hconcat(mass_histogram, class_histogram),
     country_bar
 )
