@@ -7,7 +7,7 @@ from pathlib import Path
 
 st.set_page_config(layout="wide")
 st.title('Streamlit App for IS445: Final Project 3.1')
-st.write("TESTING: 2")
+st.write("TESTING: 3")
 alt.data_transformers.disable_max_rows()
 
 DATA = Path(__file__).parent
@@ -131,13 +131,6 @@ chart = (base + data_points).project(
 
 # Display the visualization in Streamlit
 st.altair_chart(chart,width="content", theme=None)
-
-st.altair_chart(base.project(type="equalEarth").properties(width=800, height=400))
-simple = (
-    base + alt.Chart(df).mark_circle(size=40).encode(
-        latitude="reclat:Q", longitude="reclong:Q"
-    )
-).project(type="equalEarth").properties(width=800, height=400)
 
 
 ## Trying this 
