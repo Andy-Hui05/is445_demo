@@ -46,6 +46,14 @@ df["kg"] = df["mass (g)"] / 1000
 df["lb"] = df["mass (g)"] / 453.59237
 
 ## MAIN CHART CODE
+# select country interaction
+country_selection = alt.selection_point(
+    fields = ['Country'],
+    name = 'CountrySelection',
+    empty = True,
+    clear = 'dblclick'
+)
+
 ## another addition here is that the tooltip informs what modern day country the meteorite has landed on
 world = alt.topo_feature(
     "https://vega.github.io/vega-datasets/data/world-110m.json",
@@ -82,14 +90,6 @@ mass_unit = alt.param(
         labels=["Grams", "Kilograms", "Pounds"],
         name="Mass Unit: "
     )
-)
-
-# select country interaction
-country_selection = alt.selection_point(
-    fields = ['Country'],
-    name = 'CountrySelection',
-    empty = True,
-    clear = 'dblclick'
 )
 
 # this data points was updated to allow users to select the weight scale of their choice and the original grams may not be intutive to everyone
@@ -130,7 +130,7 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
 ).transform_filter(
     (alt.datum.year >= year_slider - interval_dropdown - 1) &
     (alt.datum.year <= year_slider)
-).add_params(country_selection)
+)
 
 # mass histogram
 mass_histogram = alt.Chart(df).transform_calculate(
