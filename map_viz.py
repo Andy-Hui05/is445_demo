@@ -7,7 +7,7 @@ from pathlib import Path
 
 st.set_page_config(layout="wide")
 st.title('Streamlit App for IS445: Final Project 3.1')
-st.write("TESTING: 1")
+st.write("TESTING: 2")
 alt.data_transformers.disable_max_rows()
 
 DATA = Path(__file__).parent
@@ -139,8 +139,15 @@ simple = (
     )
 ).project(type="equalEarth").properties(width=800, height=400)
 
-st.altair_chart(simple, theme=None)
 
+## Trying this 
+import streamlit.components.v1 as components
+
+components.html(
+    chart.to_html(),
+    height=900,
+    scrolling=True
+)
 
 
 
