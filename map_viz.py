@@ -39,7 +39,6 @@ matched['country'] = matched['country'].fillna('Outside all borders')
 
 df["Country"] = matched["country"]
 
-
 ## adding different weight scale options to the dataset so that users can have access to different options for display\
 df["g"] = df["mass (g)"]
 df["kg"] = df["mass (g)"] / 1000
@@ -74,11 +73,11 @@ year_slider = alt.param(value = 2000,
 )
 
 ## MAKE SURE THIS WORKS WITH THE NEW YEAR SLIDER OR REMOVE AND CHOOSE A REASONABLE INTERVAL 
-interval_dropdown = alt.param(
-    value = 5, 
-    bind = alt.binding_select(options = [1, 5, 10], 
-                              name = "Years Interval: ")
-)
+# interval_dropdown = alt.param(
+#     value = 5, 
+#     bind = alt.binding_select(options = [1, 5, 10], 
+#                               name = "Years Interval: ")
+# )
 
 # adding dropdown that will allow users to select which weight scale they want to view the graph in -> default is the original grams
 mass_unit = alt.param(
@@ -123,7 +122,7 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
         alt.Tooltip("year:Q", title="Year Landed")
     ]
 ).transform_filter(
-    (alt.datum.year >= year_slider - interval_dropdown - 1) &
+    # (alt.datum.year >= year_slider - interval_dropdown - 1) &
     (alt.datum.year <= year_slider)
 ).add_params(country_selection)
 
@@ -131,7 +130,7 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
 mass_histogram = alt.Chart(df).transform_calculate(
     converted_mass="datum[mass_unit]"
 ).transform_filter(
-    (alt.datum.year >= year_slider - interval_dropdown - 1) &
+    # (alt.datum.year >= year_slider - interval_dropdown - 1) &
     (alt.datum.year <= year_slider)
 ).transform_filter(
     country_selection
@@ -163,7 +162,7 @@ map_chart = (base + data_points).project(
     width = 1200, 
     height = 650,
     title = alt.Title("Meteorite Landings Across the Globe", fontSize=20)
-).add_params(year_slider, interval_dropdown, mass_unit)
+).add_params(year_slider, mass_unit)
 
 chart = alt.vconcat(
     map_chart,
