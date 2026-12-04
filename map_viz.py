@@ -107,7 +107,7 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
         orient="none",
         legendX=1220,
         legendY=120,
-        titleAnchor="start",
+        titleAnchor="start",  
     )),
     tooltip=[
         alt.Tooltip("name:N", title="Meteorite Name"),
@@ -121,10 +121,10 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
 
 map_chart = (base + data_points).project(
     type = "equalEarth").properties(
-    width = 1200, 
+    width = 1000, 
     height = 650,
     title = alt.Title("Meteorite Landings Across the Globe", fontSize=20)
-).add_params(year_slider, mass_unit, country_selection)
+).add_params(year_slider, mass_unit,country_selection)
 
 # CONTEXT VISUALIZATION 1: MASS HISTOGRAM
 mass_histogram = alt.Chart(df).transform_calculate(
@@ -152,7 +152,7 @@ mass_histogram = alt.Chart(df).transform_calculate(
         alt.Tooltip("converted_mass:Q", title="Mass")
     ]
 ).properties(
-    width=1200,
+    width=800,
     height=300,
     title="Distribution of Meteorite Masses"
 )
@@ -186,16 +186,44 @@ class_histogram = alt.Chart(broad_class).mark_bar().encode(
     ],
 ).properties(width = 200, height = 400)
 
+# CONTEXT VISUALIZATION 3: Histogram of Meteorite Landings by Country
+top20 = (
+    df[df["Country"] != "Outside all borders"]["Country"]
+    .value_counts()
+    .head(20)
+    .index.tolist()
+)
+
+country_bar = alt.Chart(df).transform_filter(
+    alt.datum.year <= year_slider
+).transform_filter(
+    alt.FieldOneOfPredicate(field="Country", oneOf=top20)
+).mark_bar().encode(
+    x=alt.X("Country:N", sort="-y", title=None, axis=alt.Axis(labelAngle=-45)),
+    y=alt.Y("count():Q", title="Number of Meteorites"),
+    color=alt.condition(country_selection, alt.value("steelblue"), alt.value("lightgray")),
+    tooltip=[
+        alt.Tooltip("Country:N", title="Country"),
+        alt.Tooltip("count():Q", title="Number of Meteorites", format=","),
+    ]
+).add_params(
+country_selection
+).properties(
+    width=1000,
+    height=300,
+    title="Top 20 Countries with the most Meteorite Landings"
+)  
+
 # PUTTING PLOTS TOGETHER AND ACTUALLY SHOWING THEM
 chart = alt.vconcat(
     map_chart,
-    alt.hconcat(mass_histogram, class_histogram)
+    alt.hconcat(mass_histogram, class_histogram),
+    country_bar
 )
-
 import streamlit.components.v1 as components
 
 components.html(
     chart.to_html(),
-    height=900,
+    height=1800,
     scrolling=True
 )
