@@ -162,9 +162,8 @@ map_chart = (base + data_points).project(
     type = "equalEarth").properties(
     width = 1200, 
     height = 650,
-    title = alt.Title("Meteorite Landings Across the Globe", fontSize=20), 
-    padding={"left": 10, "right": 240, "top": 40, "bottom": 10},
-    autosize="none").add_params(year_slider, interval_dropdown, mass_unit)
+    title = alt.Title("Meteorite Landings Across the Globe", fontSize=20)
+).add_params(year_slider, interval_dropdown, mass_unit)
 
 chart = alt.vconcat(
     map_chart,
@@ -178,11 +177,9 @@ chart = alt.vconcat(
 #     color="independent"
 # )
 
-# Display the visualization in Streamlit
-st.altair_chart(map_chart,width="content", theme=None)
-st.altair_chart(mass_histogram,width="content", theme=None)
-
-
+# # Display the visualization in Streamlit
+# st.altair_chart(map_chart,width="content", theme=None)
+# st.altair_chart(mass_histogram,width="content", theme=None)
 
 # Trying this 
 import streamlit.components.v1 as components
