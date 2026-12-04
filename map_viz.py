@@ -45,7 +45,7 @@ df["kg"] = df["mass (g)"] / 1000
 df["lb"] = df["mass (g)"] / 453.59237
 
 ## MAIN CHART CODE
-# select country interaction
+# select country interaction <- MAKE THIS ACTUALLY WORK WHEN YOU CLICK ON THE MAIN MAP CHART
 country_selection = alt.selection_point(
     fields = ['Country'],
     name = 'CountrySelection',
@@ -118,7 +118,14 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
     (alt.datum.year <= year_slider)
 ).add_params(country_selection)
 
-# mass histogram
+map_chart = (base + data_points).project(
+    type = "equalEarth").properties(
+    width = 1200, 
+    height = 650,
+    title = alt.Title("Meteorite Landings Across the Globe", fontSize=20)
+).add_params(year_slider, mass_unit)
+
+# CONTEXT VISUALIZATION 1: MASS HISTOGRAM
 mass_histogram = alt.Chart(df).transform_calculate(
     converted_mass="datum[mass_unit]"
 ).transform_filter(
@@ -148,19 +155,41 @@ mass_histogram = alt.Chart(df).transform_calculate(
     title="Distribution of Meteorite Masses"
 )
 
-map_chart = (base + data_points).project(
-    type = "equalEarth").properties(
-    width = 1200, 
-    height = 650,
-    title = alt.Title("Meteorite Landings Across the Globe", fontSize=20)
-).add_params(year_slider, mass_unit)
+# CONTEXT VISUALIZATION 2: BROAD CLASS HISTOGRAM
+# regex for all the categories
+df['Stony-iron'] = df['recclass'].str.extract(r'(Pallasite|Mesosiderite)').notna()
+df['Iron'] = df['recclass'].str.extract(r'(Iron|Relict\sIron)').notna()
+df['Achondrite'] = df['recclass'].str.extract(r'(Acapulcoite|Angrite|Aubrite|Brachinite|Diogenite|Enst|Eucrite|Howardite|Lodranite|Lunar|Martian|Ureilite|Winonaite)').notna()
+df['Chondrite'] = df['recclass'].str.extract(r'([CEHKLR]|OC|Relict\sH|Relict\sOC)').notna()
 
+# need to correct Chondrite since the single character codes also end up matching on the other categories
+df['Chondrite'] = (df['Chondrite']) & (df['Chondrite'] ^ df['Achondrite'])
+df['Chondrite'] = (df['Chondrite']) & (df['Chondrite'] ^ df['Iron'])
+df['Chondrite'] = (df['Chondrite']) & (df['Chondrite'] ^ df['Stony-iron'])
+
+# create 'Other' category for all unmatched meteorites
+df['Other'] = -(df['Stony-iron'] + df['Iron'] + df['Achondrite'] + df['Chondrite'])
+
+melted = df[['Chondrite', 'Achondrite', 'Iron', 'Stony-iron', 'Other']].melt()
+broad_counts = melted.groupby(['variable', 'value']).size().reset_index()
+broad_class = broad_counts[broad_counts['value']].rename(columns = {0: 'count'})
+
+class_histogram = alt.Chart(broad_class).mark_bar().encode(
+    x = alt.X('variable:N', sort = list(broad_class['variable'])),
+    y = alt.Y('count:Q', title = 'Class count').scale(type = 'symlog'),
+    color = 'variable:N',
+    tooltip=[
+        alt.Tooltip("variable:N", title="Class"),
+        alt.Tooltip("count:Q", title="Number of meteorites", format=","),
+    ],
+).properties(width = 200, height = 400)
+
+# PUTTING PLOTS TOGETHER AND ACTUALLY SHOWING THEM
 chart = alt.vconcat(
     map_chart,
-    mass_histogram
+    alt.hconcat(mass_histogram, class_histogram)
 )
 
-# Trying this 
 import streamlit.components.v1 as components
 
 components.html(
