@@ -7,7 +7,7 @@ from pathlib import Path
 
 st.set_page_config(layout="wide")
 st.title('Streamlit App for IS445: Final Project 3.1')
-st.write("TESTING: Running updated final project file")
+st.write("TESTING: 1")
 alt.data_transformers.disable_max_rows()
 
 DATA = Path(__file__).parent
