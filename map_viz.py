@@ -140,3 +140,119 @@ simple = (
 ).project(type="equalEarth").properties(width=800, height=400)
 
 st.altair_chart(simple, theme=None)
+
+## Basic visualization of top 10 recclass
+recclass_count = df["recclass"].value_counts()
+
+#Find the top10
+top10_recclass = recclass_count.head(10)
+    # top10_recclass - does it work?
+#Aggregate the other recclass into their own category
+other_recclass =  recclass_count.sum() - top10_recclass.sum()
+    # other_recclass  - does it work? It should be 45716 - 35868
+
+#Now put them Together
+combined = pd.concat([top10_recclass, pd.Series({"Other": other_recclass})])
+
+# Turn into a df, make sure tho note that other contains 456 classifications
+recclass_df = combined.reset_index()
+recclass_df.columns = ["newclass", "count"]
+recclass_df["Classifications"] = [1] * 10 + [len(recclass_count) - 10]
+
+df['newclass'] = df['recclass'].where(
+    df['recclass'].isin(recclass_df['newclass']),
+    'Other'
+)
+
+#interactivity to save selection for plotting lat/long
+selection = alt.selection_point(
+    fields = ['newclass'],
+    on = 'click',
+    empty = True
+)
+
+##Yearly slider widget
+
+max_year = alt.param(name='max_year', value=2013,
+    bind=alt.binding_range(min=1800, max=2013, step=1, name='Show meteorites found up to year: '))
+
+#adding table one row so slider stops on each year
+year_table = pd.DataFrame({'year': list(range(1800, 2014))})
+
+#for altair: to remember what dot is on the slider
+slider = alt.selection_point(name='slider', fields=['year'], nearest=True, clear=False,
+    value=[{'year': 2013}], on='mousedown, [mousedown, mouseup] > mousemove')
+
+#to define years that can be selected
+YEAR = "(isDefined(slider.year) ? slider.year[0] : 2013)"
+
+#Slider line
+track = alt.Chart(pd.DataFrame({'start': [1800], 'end': [2013]})).mark_rule(strokeWidth=6).encode(x=alt.X('start:Q', scale=alt.Scale(domain=[1790, 2023]), axis=None), x2='end:Q')
+
+#marks and year labels, one for every 20 years
+
+tick_years = pd.DataFrame({'year': list(range(1800, 2013, 20)) + [2013]})
+ticks = alt.Chart(tick_years).mark_tick(thickness=2, size=20, color='#555').encode(x='year:Q')
+tick_labels = alt.Chart(tick_years).mark_text(dy=22, fontSize=14).encode(
+    x='year:Q', text=alt.Text('year:Q', format='d'))
+
+#dot for selection
+
+dot = alt.Chart(year_table).transform_filter(slider).mark_circle(
+    size=330, color='#1f5fbf', stroke='white', strokeWidth=2).encode(x='year:Q')
+
+#catching mouse to the year mark
+catcher = alt.Chart(year_table).mark_circle(opacity=0.01, size=900, color='white').encode(
+    x='year:Q').add_params(slider)
+
+#composing everything together for slider
+year_slider=(track+ticks+tick_labels+dot+catcher).properties(
+    width=1000, 
+    height=80, 
+    title='Drag the dot: the map shows meteorites found up to the year you choose'
+)
+
+
+#Build the Chart, note how "other" is made of 456 categories
+classHist = alt.Chart(recclass_df).mark_bar().encode( # Make the chart a bit bigger, currently kinda small
+    x = alt.X('newclass:N', sort=list(recclass_df["newclass"])),
+    y = alt.Y('count:Q', title="Number of meteorites"),
+    color = 'newclass:N', #Real Color Palette TBD
+    tooltip=[
+        alt.Tooltip("newclass:N", title="Class"),
+        alt.Tooltip("count:Q", title="Number of meteorites", format=","),
+        alt.Tooltip("Classifications:Q", title="Aggregated # of Classifications"),
+    ],
+).properties(width = 400, height = 300, title = 'Number of meteorites by type').add_params(selection)
+
+# This will help fix the vegafusion error
+alt.data_transformers.enable("default", max_rows=None)
+
+background = alt.Chart(countries).mark_geoshape(
+    fill='lightgray',
+    stroke='white'
+).project(
+    "equirectangular"
+).properties(
+    width=800,
+    height=500,
+    title = 'Geographic distribution of meteorite landings'
+)
+
+meteorites = alt.Chart(df).transform_filter(selection).transform_filter(f"isValid(datum.year) && datum.year <= {YEAR}").mark_circle().encode(
+    longitude = 'reclong:Q',
+    latitude = 'reclat:Q',
+    size = alt.Size('mass (g):Q'),
+    color = 'recclass:N',
+    tooltip = ['name:N', 'id:Q', 'year:Q']
+)
+
+filter_df = df[df['mass (g)'] < 1000]
+
+masses = alt.Chart(filter_df).transform_filter(selection).mark_bar().encode(
+    x = alt.X('mass (g):Q', bin = True),
+    y = alt.Y('count()', title="Number of meteorites").scale(type = 'log')
+).properties(width = 400, height = 300, title = 'Mass distribution of selected meteorite type')
+
+dashboard = alt.vconcat(alt.hconcat(classHist, masses), background+meteorites, year_slider)
+st.altair_chart(dashboard)
