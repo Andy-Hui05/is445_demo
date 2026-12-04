@@ -73,7 +73,6 @@ year_slider = alt.param(value = 2000,
         name = "Year: ")
 )
 
-
 ## MAKE SURE THIS WORKS WITH THE NEW YEAR SLIDER OR REMOVE AND CHOOSE A REASONABLE INTERVAL 
 interval_dropdown = alt.param(
     value = 5, 
@@ -116,10 +115,6 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
         legendX=1220,
         legendY=120,
         titleAnchor="start",
-    ), opacity=alt.condition(
-    country_selection,
-    alt.value(1),
-    alt.value(0.25))
     ),
     tooltip=[
         alt.Tooltip("name:N", title="Meteorite Name"),
@@ -170,18 +165,6 @@ map_chart = (base + data_points).project(
     title = alt.Title("Meteorite Landings Across the Globe", fontSize=20), 
     padding={"left": 10, "right": 240, "top": 40, "bottom": 10},
     autosize="none").add_params(year_slider, interval_dropdown, mass_unit)
-
-# chart = alt.vconcat(
-#     map_chart,
-#     mass_histogram
-# ).add_params(
-#     year_slider,
-#     interval_dropdown,
-#     mass_unit,
-#     country_selection
-# ).resolve_scale(
-#     color="independent"
-# )
 
 # Display the visualization in Streamlit
 st.altair_chart(map_chart,width="content", theme=None)
