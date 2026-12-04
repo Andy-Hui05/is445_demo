@@ -125,7 +125,7 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
 ).transform_filter(
     (alt.datum.year >= year_slider - interval_dropdown - 1) &
     (alt.datum.year <= year_slider)
-)
+).add_params(country_selection)
 
 # mass histogram
 mass_histogram = alt.Chart(df).transform_calculate(
@@ -166,15 +166,29 @@ map_chart = (base + data_points).project(
     padding={"left": 10, "right": 240, "top": 40, "bottom": 10},
     autosize="none").add_params(year_slider, interval_dropdown, mass_unit)
 
+chart = alt.vconcat(
+    map_chart,
+    mass_histogram
+).add_params(
+    year_slider,
+    interval_dropdown,
+    mass_unit,
+    country_selection
+).resolve_scale(
+    color="independent"
+)
+
 # Display the visualization in Streamlit
 st.altair_chart(map_chart,width="content", theme=None)
 st.altair_chart(mass_histogram,width="content", theme=None)
+
+
 
 # Trying this 
 import streamlit.components.v1 as components
 
 components.html(
-    map_chart.to_html(),
+    chart.to_html(),
     height=900,
     scrolling=True
 )
