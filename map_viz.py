@@ -59,10 +59,6 @@ world = alt.topo_feature(
     "countries"
 )
 
-base = alt.Chart(world).mark_geoshape(
-    fill = "lightgray", 
-    stroke = "white")
-
 ## DARIA THIS IS WHAT NEEDS TO BE CHANGED
 year_slider = alt.param(value = 2000, 
     bind = alt.binding_range(
@@ -82,6 +78,11 @@ mass_unit = alt.param(
         name="Mass Unit: "
     )
 )
+
+# world map base
+base = alt.Chart(world).mark_geoshape(
+    fill = "lightgray", 
+    stroke = "white")
 
 # this data points was updated to allow users to select the weight scale of their choice and the original grams may not be intutive to everyone
 data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
@@ -116,20 +117,21 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
     ]
 ).transform_filter(
     (alt.datum.year <= year_slider)
-).add_params(country_selection)
+)
 
 map_chart = (base + data_points).project(
     type = "equalEarth").properties(
     width = 1200, 
     height = 650,
     title = alt.Title("Meteorite Landings Across the Globe", fontSize=20)
-).add_params(year_slider, mass_unit)
+).add_params(year_slider, mass_unit, country_selection)
 
 # CONTEXT VISUALIZATION 1: MASS HISTOGRAM
 mass_histogram = alt.Chart(df).transform_calculate(
     converted_mass="datum[mass_unit]"
 ).transform_filter(
-    (alt.datum.year <= year_slider)
+    (alt.datum.year <= year_slider),
+    (alt.datum.converted_mass <= 1000)
 ).transform_filter(
     country_selection
 ).mark_bar(
@@ -138,7 +140,7 @@ mass_histogram = alt.Chart(df).transform_calculate(
 ).encode(
     x=alt.X(
         "converted_mass:Q",
-        bin=alt.Bin(maxbins=100),
+        bin=alt.Bin(maxbins = 30),
         title="Meteorite Mass"
     ),
     y=alt.Y(
@@ -147,7 +149,7 @@ mass_histogram = alt.Chart(df).transform_calculate(
     ),
     tooltip=[
         alt.Tooltip("count():Q", title="Number of Meteorites"),
-        alt.Tooltip("converted_mass:Q", title="Mass Range")
+        alt.Tooltip("converted_mass:Q", title="Mass")
     ]
 ).properties(
     width=1200,
@@ -179,8 +181,8 @@ class_histogram = alt.Chart(broad_class).mark_bar().encode(
     y = alt.Y('count:Q', title = 'Class count').scale(type = 'symlog'),
     color = 'variable:N',
     tooltip=[
-        alt.Tooltip("variable:N", title="Class"),
-        alt.Tooltip("count:Q", title="Number of meteorites", format=","),
+           alt.Tooltip("variable:N", title="Class"),
+           alt.Tooltip("count:Q", title="Number of meteorites", format=","),
     ],
 ).properties(width = 200, height = 400)
 
