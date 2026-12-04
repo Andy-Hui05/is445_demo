@@ -45,8 +45,6 @@ df["g"] = df["mass (g)"]
 df["kg"] = df["mass (g)"] / 1000
 df["lb"] = df["mass (g)"] / 453.59237
 
-
-
 ## MAIN CHART CODE
 ## another addition here is that the tooltip informs what modern day country the meteorite has landed on
 world = alt.topo_feature(
@@ -134,3 +132,11 @@ chart = (base + data_points).project(
 # Display the visualization in Streamlit
 st.altair_chart(chart,width="content", theme=None)
 
+st.altair_chart(base.project(type="equalEarth").properties(width=800, height=400))
+simple = (
+    base + alt.Chart(df).mark_circle(size=40).encode(
+        latitude="reclat:Q", longitude="reclong:Q"
+    )
+).project(type="equalEarth").properties(width=800, height=400)
+
+st.altair_chart(simple, theme=None)
