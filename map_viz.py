@@ -22,8 +22,6 @@ df = meteorites[meteorites["fall"] == "Fell"]
 # removing the observations that have null values for weight or lat / long
 df = df.dropna()
 
-
-
 # Augmenting the dataset with the country they have been found on based on Lat and Long -> Contextual dataset
 b = pd.read_csv(DATA / "world_country_boundaries.csv")
 borders = gpd.GeoDataFrame(b[['country', 'continent']],
@@ -133,25 +131,6 @@ chart = (base + data_points).project(
     padding={"left": 10, "right": 240, "top": 40, "bottom": 10},
     autosize="none").add_params(year_slider, interval_dropdown, mass_unit)
 
-
-#----TESTING----
-st.write(os.listdir(DATA))
-st.write("1. loaded meteorites", meteorites.shape)
-
-# ...right after the line: df["Country"] = matched["country"]
-st.write("2. spatial join done", df.shape)
-
-# ...right before st.altair_chart(...)
-st.write("3. chart built")
-#----TESTING----
-st.altair_chart(base.project(type="equalEarth").properties(width=800, height=400))
 # Display the visualization in Streamlit
-st.altair_chart(chart, theme=None)
+st.altair_chart(chart,width="content", theme=None)
 
-simple = (
-    base + alt.Chart(df).mark_circle(size=40).encode(
-        latitude="reclat:Q", longitude="reclong:Q"
-    )
-).project(type="equalEarth").properties(width=800, height=400)
-
-st.altair_chart(simple, theme=None)
