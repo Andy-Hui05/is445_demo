@@ -173,7 +173,7 @@ map_chart = (base + data_points).project(
 
 chart = alt.vconcat(
     map_chart,
-    histogram
+    mass_histogram
 ).add_params(
     year_slider,
     interval_dropdown,
