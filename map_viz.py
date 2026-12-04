@@ -72,13 +72,6 @@ year_slider = alt.param(value = 2000,
         name = "Year: ")
 )
 
-## MAKE SURE THIS WORKS WITH THE NEW YEAR SLIDER OR REMOVE AND CHOOSE A REASONABLE INTERVAL 
-# interval_dropdown = alt.param(
-#     value = 5, 
-#     bind = alt.binding_select(options = [1, 5, 10], 
-#                               name = "Years Interval: ")
-# )
-
 # adding dropdown that will allow users to select which weight scale they want to view the graph in -> default is the original grams
 mass_unit = alt.param(
     name="mass_unit",
@@ -122,7 +115,6 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
         alt.Tooltip("year:Q", title="Year Landed")
     ]
 ).transform_filter(
-    # (alt.datum.year >= year_slider - interval_dropdown - 1) &
     (alt.datum.year <= year_slider)
 ).add_params(country_selection)
 
@@ -130,7 +122,6 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
 mass_histogram = alt.Chart(df).transform_calculate(
     converted_mass="datum[mass_unit]"
 ).transform_filter(
-    # (alt.datum.year >= year_slider - interval_dropdown - 1) &
     (alt.datum.year <= year_slider)
 ).transform_filter(
     country_selection
@@ -140,7 +131,7 @@ mass_histogram = alt.Chart(df).transform_calculate(
 ).encode(
     x=alt.X(
         "converted_mass:Q",
-        bin=alt.Bin(maxbins=30),
+        bin=alt.Bin(maxbins=100),
         title="Meteorite Mass"
     ),
     y=alt.Y(
@@ -166,19 +157,8 @@ map_chart = (base + data_points).project(
 
 chart = alt.vconcat(
     map_chart,
-    mass_histogram)
-# ).add_params(
-#     year_slider,
-#     interval_dropdown,
-#     mass_unit,
-#     country_selection
-# ).resolve_scale(
-#     color="independent"
-# )
-
-# # Display the visualization in Streamlit
-# st.altair_chart(map_chart,width="content", theme=None)
-# st.altair_chart(mass_histogram,width="content", theme=None)
+    mass_histogram
+)
 
 # Trying this 
 import streamlit.components.v1 as components
