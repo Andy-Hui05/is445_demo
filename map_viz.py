@@ -146,7 +146,7 @@ st.write("3. chart built")
 #----TESTING----
 st.altair_chart(base.project(type="equalEarth").properties(width=800, height=400))
 # Display the visualization in Streamlit
-st.altair_chart(chart, width="content", theme=None)
+st.altair_chart(chart, theme=None)
 
 simple = (
     base + alt.Chart(df).mark_circle(size=40).encode(
