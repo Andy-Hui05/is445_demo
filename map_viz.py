@@ -338,8 +338,8 @@ chart3 = alt.vconcat(
     weight_compare
 ).resolve_legend(color="independent", size="independent")
 
-st.title(" Pieces of the Sky"
-        "Group: Ananya Kavatekar, Andy Hui, Daria Meshcheriakova, George Lu")
+st.title(" Pieces of the Sky")
+st.write("Group: Ananya Kavatekar, Andy Hui, Daria Meshcheriakova, George Lu")
 
 st.write("Those pieces of the sky are meteorites, rocks which have survived the fall from space to end up on Earth. As they fall, they form fireballs in the sky called meteors, "
          "but only the rock which lands on the ground is the actual meteorite. In some cases, these rocks even come from as nearby as the Moon and Mars. Over the years, The Meteoritical Society has documented 45,716 such meteorites, "
@@ -356,8 +356,8 @@ st.write("Use the year slider to travel through time and the type buttons to pic
 
 st.altair_chart(chart2, use_container_width=False)
 
-st.title("Top 20 Countries with the most Meteorite Landings")
-st.write("")
+#st.title("Top 20 Countries with the most Meteorite Landings")
+#st.write("")
 
 st.altair_chart(chart3, use_container_width=False)
 
