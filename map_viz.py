@@ -356,12 +356,12 @@ st.altair_chart(chart, use_container_width=False)
 
 st.altair_chart(chart2, use_container_width=False)
 
+st.altair_chart(chart3, use_container_width=False)
+
 st.write("Most meteorites are small. Half weigh under 33 grams (hold a few coins in your hand), "
          "two thirds weigh under 100 grams, and only about 3% weigh more than 10 kilograms. "
          "Over 9 in 10 are the stony kind we call chondrites. Iron meteorites are different: they are heavy lumps of metal, "
          "and the five biggest on record are all iron, led by Hoba in Namibia at about 60,000 kg.")
-
-st.altair_chart(chart3, use_container_width=False)
 
 st.title("Citations:")
 st.write("1. Natural Earth. (2026). Admin 0 – countries (1:50m scale) [Data set]. Link: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries/")
