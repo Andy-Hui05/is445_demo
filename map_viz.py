@@ -1,13 +1,12 @@
 import pandas as pd 
 import geopandas as gpd
 import os
+import math
+import re
 import altair as alt
 import streamlit as st
 from pathlib import Path
 
-st.set_page_config(layout="wide")
-st.title('Streamlit App for IS445: Final Project 3.1')
-st.write("TESTING: 3")
 alt.data_transformers.disable_max_rows()
 
 DATA = Path(__file__).parent
@@ -44,6 +43,26 @@ df["g"] = df["mass (g)"]
 df["kg"] = df["mass (g)"] / 1000
 df["lb"] = df["mass (g)"] / 453.59237
 
+## sorting the detailed meteorite classes into 5 plain-language materials; used for the map colours and the 3 numbers under the map
+MATERIALS = ["Chondrite", "Achondrite", "Iron", "Stony-iron", "Other"]
+MATERIAL_COLORS = ["#4477aa", "#ee6677", "#228833", "#ccbb44", "#999999"]  # categorical, colour-blind friendly
+material_scale = alt.Scale(domain=MATERIALS, range=MATERIAL_COLORS)
+
+def material_family(code):
+    code = str(code)
+    if code.startswith(("Iron", "Relict iron", "Relict Iron")):
+        return "Iron"
+    if code.startswith(("Pallasite", "Mesosiderite")):
+        return "Stony-iron"
+    if code.startswith(("Acapulcoite", "Angrite", "Aubrite", "Brachinite", "Diogenite", "Eucrite", "Howardite",
+                        "Lodranite", "Lunar", "Martian", "Ureilite", "Winonaite", "Enst")):
+        return "Achondrite"
+    if re.match(r"^(Relict (OC|H|L|LL)|Chondrite|OC|LL|L|H|CI|CM|CO|CV|CK|CR|CH|CB|C|EH|EL|E|R|K)(?![a-z])", code):
+        return "Chondrite"
+    return "Other"
+
+df["material"] = df["recclass"].map(material_family)
+
 ## MAIN CHART CODE
 # select country interaction <- MAKE THIS ACTUALLY WORK WHEN YOU CLICK ON THE MAIN MAP CHART
 country_selection = alt.selection_point(
@@ -58,6 +77,8 @@ world = alt.topo_feature(
     "https://vega.github.io/vega-datasets/data/world-110m.json",
     "countries"
 )
+
+DASH_W = 1200  # width of every chart in the dashboard, so the map, numbers and charts line up
 
 ## YEAR SLIDER (adapted from our Part 2 dashboard): a drag-the-dot slider built from small layered charts
 # one row for every year the dot can stop on, 1800 to 2013 (meteorites from before 1800 are always shown)
@@ -89,9 +110,16 @@ dot_label = alt.Chart(year_table).transform_filter(slider).transform_calculate(
 catcher = alt.Chart(year_table).mark_circle(opacity=0.01, size=900, color="white").encode(
     x="year:Q").add_params(slider)
 
-year_slider_chart = (track + ticks + tick_labels + dot + dot_label + catcher).properties(
-    width=1000, height=90,
-    title=alt.Title("Drag the dot to pick a year: the map and the mass chart show meteorites up to that year", fontSize=16))
+def make_slider(title):
+    # every copy shares the same "slider" selection, so moving one moves them all
+    catcher_copy = alt.Chart(year_table).mark_circle(opacity=0.01, size=900, color="white").encode(
+        x="year:Q").add_params(slider)
+    return (track + ticks + tick_labels + dot + dot_label + catcher_copy).properties(
+        width=DASH_W, height=90, title=alt.Title(title, fontSize=18))
+
+year_slider_chart = make_slider("Drag the dot to pick a year: everything below shows meteorites seen falling up to that year")
+slider_countries = make_slider("Drag the dot to change the year for the countries")
+slider_materials = make_slider("Drag the dot to change the year for the materials")
 
 # adding dropdown that will allow users to select which weight scale they want to view the graph in -> default is the original grams
 mass_unit = alt.param(
@@ -146,42 +174,84 @@ data_points = alt.Chart(df).mark_circle(size=50).transform_calculate(
 
 map_chart = (base + data_points).project(
     type = "equalEarth").properties(
-    width = 1000, 
-    height = 650,
-    title = alt.Title("Meteorite Landings Across the Globe", fontSize=20)
+    width = DASH_W,
+    height = 620,
+    title = alt.Title("Meteorite Landings Across the Globe", subtitle="Only meteorites that were seen falling", fontSize=20, subtitleFontSize=15)
 ).add_params(mass_unit, country_selection)
 
-# CONTEXT VISUALIZATION 1: MASS HISTOGRAM
-mass_histogram = alt.Chart(df).transform_calculate(
-    converted_mass="datum[mass_unit]"
-).transform_filter(
-    f"datum.year <= {YEAR}"
-).transform_filter(
-    alt.datum.converted_mass <= 1000
-).transform_filter(
-    country_selection
-).mark_bar(
-    color="steelblue",
-    opacity=0.8
-).encode(
-    x=alt.X(
-        "converted_mass:Q",
-        bin=alt.Bin(maxbins = 30),
-        title="Meteorite Mass"
-    ),
-    y=alt.Y(
-        "count():Q",
-        title="Number of Meteorites"
-    ),
-    tooltip=[
-        alt.Tooltip("count():Q", title="Number of Meteorites"),
-        alt.Tooltip("converted_mass:Q", title="Mass")
-    ]
-).properties(
-    width=800,
-    height=300,
-    title="Distribution of Meteorite Masses"
-)
+# THE NUMBER UNDER THE SLIDER: how many meteorites are shown (follows the year slider)
+STAT_W = DASH_W
+BIG = dict(fontSize=40, fontWeight="bold", align="center")
+in_year = f"isValid(datum.year) && datum.year <= {YEAR}"
+
+def stat_card(value_chart, caption):
+    label = alt.Chart(pd.DataFrame({"t": [caption]})).mark_text(fontSize=17, color="#555", align="center").encode(
+        text="t:N", x=alt.value(STAT_W / 2), y=alt.value(82))
+    return (value_chart + label).properties(width=STAT_W, height=100)
+
+count_card = stat_card(
+    alt.Chart(df).transform_filter(in_year).transform_aggregate(n="count()").mark_text(color="#1f5fbf", **BIG).encode(
+        text=alt.Text("n:Q", format=",d"), x=alt.value(STAT_W / 2), y=alt.value(38)),
+    "meteorites shown")
+
+stats_row = count_card
+
+def section_title(text, lines):
+    return alt.Title(text, subtitle=lines, anchor="start", fontSize=20, subtitleFontSize=15, subtitleColor="#444", offset=8)
+
+# CONTEXT VISUALIZATION 4: HOW HEAVY IS THAT? three meteorites compared with everyday things
+NICKEL_KG = 0.005   # a US five-cent coin weighs 5 grams (US Mint)
+CAR_KG = 2000       # an average new US car is about 4,300 lb, rounded to 2,000 kg (EPA Automotive Trends Report)
+
+def pick_row(name, unit, unit_kg):
+    r = df[df["name"] == name].iloc[0]
+    kg = r["kg"]
+    count = kg / unit_kg
+    mass_text = f"{kg * 1000:,.0f} grams" if kg < 1 else f"{kg:,.0f} kilograms"
+    num = f"{count:,.1f}".rstrip("0").rstrip(".")
+    word = {"nickel": "coin"}.get(unit, unit)
+    plural = word if round(count, 1) == 1 else word + "s"
+    return dict(who=name, unit=unit, count=count, mass_text=mass_text,
+                headline=f"{name} weighs about {mass_text}",
+                sub=f"That is about {num} {plural}. Seen falling in {r['Country']} in {int(r['year'])}.")
+
+picks = [pick_row("Aachen", "nickel", NICKEL_KG), pick_row("Allende", "car", CAR_KG), pick_row("Sikhote-Alin", "car", CAR_KG)]
+PER_ROW = 10
+pic_rows = []
+for p_ in picks:
+    n = math.ceil(p_["count"] - 1e-9)
+    for i in range(n):
+        share = 1.0 if i < n - 1 else p_["count"] - (n - 1)
+        pic_rows.append(dict(who=p_["who"], unit=p_["unit"], x=i % PER_ROW, y=i // PER_ROW, share=share,
+                             part="whole" if share > 0.999 else f"{share:.0%} of one {'coin' if p_['unit'] == 'nickel' else p_['unit']}"))
+pic_df = pd.DataFrame(pic_rows)
+head_df = pd.DataFrame(picks)[["who", "headline", "sub"]]
+
+pick_who = alt.param(name="pick_who", value=picks[1]["who"], bind=alt.binding_radio(
+    options=[p_["who"] for p_ in picks],
+    labels=[f"{p_['who']} ({p_['mass_text']})" for p_ in picks], name="Pick a meteorite: "))
+only_pick = "datum.who === pick_who"
+
+heads = alt.Chart(head_df).transform_filter(only_pick)
+head_text = heads.mark_text(align="left", fontSize=24, fontWeight="bold", color="#222").encode(text="headline:N", x=alt.value(0), y=alt.value(20))
+sub_text = heads.mark_text(align="left", fontSize=17, color="#444").encode(text="sub:N", x=alt.value(0), y=alt.value(52))
+heading_layer = (head_text + sub_text).properties(width=DASH_W, height=64)
+
+x_pos = alt.X("x:O", axis=None, scale=alt.Scale(domain=list(range(PER_ROW)), paddingOuter=0.3))
+y_pos = alt.Y("y:O", axis=None, scale=alt.Scale(domain=[0, 1]))
+tip = [alt.Tooltip("who:N", title="Meteorite"), alt.Tooltip("part:N", title="Amount")]
+coins = alt.Chart(pic_df).transform_filter(only_pick).transform_filter("datum.unit === 'nickel'").mark_circle(
+    color=MATERIAL_COLORS[0], opacity=0.9, stroke="white", strokeWidth=2).encode(
+    x=x_pos, y=y_pos, size=alt.Size("share:Q", scale=alt.Scale(domain=[0, 1], range=[0, 4200]), legend=None), tooltip=tip
+).add_params(pick_who)
+cars = alt.Chart(pic_df).transform_filter(only_pick).transform_filter("datum.unit === 'car'").mark_text(baseline="middle").encode(
+    x=x_pos, y=y_pos, text=alt.value("🚗"), size=alt.Size("share:Q", scale=alt.Scale(domain=[0, 1], range=[0, 64]), legend=None), tooltip=tip)
+pictures = alt.layer(coins, cars).resolve_scale(size="independent").properties(width=DASH_W, height=190)
+
+weight_compare = alt.vconcat(heading_layer, pictures, spacing=0).properties(title=section_title(
+    "How heavy is that? Three meteorites, from a coin to a truck load", [
+    "Numbers like 23,000 kilograms are hard to picture. Pick a meteorite below the charts to weigh it against something familiar.",
+    "Each picture is one coin (a US nickel, 5 grams) or one average car (about 2,000 kilograms). A smaller picture at the end means part of one."]))
 
 # CONTEXT VISUALIZATION 2: BROAD CLASS HISTOGRAM
 # regex for all the categories
@@ -202,17 +272,25 @@ melted = df[['Chondrite', 'Achondrite', 'Iron', 'Stony-iron', 'Other']].melt()
 broad_counts = melted.groupby(['variable', 'value']).size().reset_index()
 broad_class = broad_counts[broad_counts['value']].rename(columns = {0: 'count'})
 
-class_histogram = alt.Chart(broad_class).mark_bar().encode(
-    x = alt.X('variable:N', sort = list(broad_class['variable'])),
-    y = alt.Y('count:Q', title = 'Class count').scale(type = 'symlog'),
-    color = 'variable:N',
+# plain (linear) y axis with clean ticks; the count is written on top of every bar so the small bars can still be read
+material_counts = alt.Chart(df).transform_filter(in_year).transform_aggregate(count="count()", groupby=["material"])
+material_x = alt.X("material:N", sort=MATERIALS, title="Material", axis=alt.Axis(labelAngle=0, labelFontSize=14, titleFontSize=15))
+material_y = alt.Y("count:Q", title="Number of meteorites", scale=alt.Scale(domain=[0, 1000]),
+                   axis=alt.Axis(values=[0, 200, 400, 600, 800, 1000], format=",d", labelFontSize=14, titleFontSize=15))
+material_bars = material_counts.mark_bar().encode(
+    x=material_x, y=material_y,
+    color=alt.Color("material:N", scale=material_scale, legend=None),
     tooltip=[
-           alt.Tooltip("variable:N", title="Class"),
-           alt.Tooltip("count:Q", title="Number of meteorites", format=","),
-    ],
-).properties(width = 200, height = 400)
+        alt.Tooltip("material:N", title="Material"),
+        alt.Tooltip("count:Q", title="Number of meteorites", format=","),
+    ])
+material_labels = material_counts.mark_text(dy=-9, fontSize=15, fontWeight="bold").encode(
+    x=material_x, y=material_y, text=alt.Text("count:Q", format=","))
+class_histogram = alt.layer(material_bars, material_labels).properties(width=DASH_W, height=300, title=section_title("Meteorites by Material", [
+    "What are meteorites made of? Most are chondrites, stony rock left over from when the planets formed.",
+    "Achondrites are stony rock that melted once, iron meteorites are solid metal, and stony-iron is a mix of both. The bars follow the year slider."]))
 
-# CONTEXT VISUALIZATION 3: Histogram of Meteorite Landings by Country
+# CONTEXT VISUALIZATION 1: Histogram of Meteorite Landings by Country (shown first)
 top20 = (
     df[df["Country"] != "Outside all borders"]["Country"]
     .value_counts()
@@ -235,22 +313,21 @@ country_bar = alt.Chart(df).transform_filter(
 ).add_params(
 country_selection
 ).properties(
-    width=1000,
+    width=DASH_W,
     height=300,
-    title="Top 20 Countries with the most Meteorite Landings"
+    title=section_title("Top 20 Countries with the most Meteorite Landings", [
+        "Which countries have the most meteorites? Each bar is one country. Drag the year slider at the top to see how the ranking changes.",
+        "Click a bar to highlight a country, and double-click to clear."])
 )  
 
 # PUTTING PLOTS TOGETHER AND ACTUALLY SHOWING THEM
 chart = alt.vconcat(
-    map_chart,
     year_slider_chart,
-    alt.hconcat(mass_histogram, class_histogram),
-    country_bar
-)
-import streamlit.components.v1 as components
-
-components.html(
-    chart.to_html(),
-    height=1800,
-    scrolling=True
-)
+    stats_row,
+    map_chart,
+    slider_countries,
+    country_bar,
+    slider_materials,
+    class_histogram,
+    weight_compare
+).resolve_legend(color="independent", size="independent")

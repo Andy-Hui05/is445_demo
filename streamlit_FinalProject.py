@@ -13,91 +13,51 @@ from map_viz import chart as meteorite_map
 
 st.set_page_config(layout="wide")
 
-st.title("Streamlit App for IS445: Final Project 3.1")
+st.title("Fallen From the Sky: Where Do We Find Meteorites?")
+st.markdown("**By Ananya Kavatekar, Andy Hui, Daria Meshcheriakova, George Lu**  \nIS 445 Data Visualization, Final Project Part 3")
 
-st.write("TESTING: HTML rendering version 2")
+st.markdown(
+    """
+When was the last time you looked up at the night sky and wondered what else is out there? Most of us never get
+closer than that. But pieces of the sky do come down to us, and people have been collecting them for centuries.
+
+These pieces of sky are called **meteorites**: rocks from space that survive the fall and land on Earth.
+The bright streak you might see at night is called a meteor, but only the part that reaches the ground is a meteorite.
+Scientists study the pieces that travel around in the solar system. Surprisingly, some of the rocks in our dataset  came from the
+Moon and Mars. Over many years, a global group called The Meteoritical Society has recorded **45,716** of them,
+and NASA shares that list with everyone. This article uses that list to ask a simple question:
+**where on Earth do we find them? What they are made of? And how much do they weight compare to the things we all know?**
+
+Let's start our spatial exploration of map with meteorites landing defined by country, quantity, and weight. And going Forward, we will closely look at what the countries that have the most meteorites landings are, what the materials these meteorites are made of, and what their mass is.
+"""
+)
+
+st.header("Map with Meteorites Landings Featuring Country, weight, type of meteorites, and how many landed.")
+st.markdown(
+    "Use the year slider to travel through time. Only meteorites that were seen falling are shown. "
+    "Each dot is one meteorite, and darker dots are heavier ones. "
+    "Notice that the dots are not spread evenly. Each dot is a meteorite someone saw falling, "
+    "so the map mostly shows where people live and could watch the sky."
+)
 
 # METEORITE MAP
 components.html(
     meteorite_map.to_html(),
-    height=950,
+    height=2800,
     scrolling=True
 )
 
-st.write("TESTING: Finished rendering map")
-#--------TITLES-------------
-st.set_page_config(layout="wide")
-st.title('Streamlit App for IS445: Final Project 3.1')
-st.write("TEST: Running updated final project file")
 
-st.text("The URL for this app is: https://ahui8-is445-final.streamlit.app/")
-st.text("The URL for its GitHub repo is: https://github.com/Andy-Hui05/is445_demo")
-
-source = "insert csv file path here"
-
-#-----METEORITE MAP-----------
-st.altair_chart(meteorite_map, width="content", theme=None)
-
-
-#-------COLOR SCALE----------
-scale = alt.Scale(
-    domain = ["In Use", "Abandon", "In Progress"],
-    range = ["#1f77b4", "#e7ba52", "#9467bd"],
+st.header("Data sources and credits")
+st.markdown(
+    """
+- **Meteorite Landings dataset.** The Meteoritical Society, published by NASA Open Data Portal.
+  Dataset page: [data.nasa.gov/dataset/meteorite-landings](https://data.nasa.gov/dataset/meteorite-landings).
+  Direct CSV: [Meteorite_Landings.csv](https://data.nasa.gov/docs/legacy/meteorite_landings/Meteorite_Landings.csv).
+- **World map shapes.** Natural Earth, via the [vega-datasets](https://github.com/vega/vega-datasets) project (`world-110m.json`).
+- **Country borders for matching** each meteorite to a country: `world_country_boundaries.csv` in our [GitHub repository](https://github.com/Andy-Hui05/is445_demo).
+- **Everyday weights** in "How heavy is that?": a US nickel is 5 grams ([US Mint](https://www.usmint.gov/learn/coin-and-medal-programs/coin-specifications)),
+  and an average new US car is about 4,300 pounds, rounded to 2,000 kg ([EPA Automotive Trends Report](https://www.epa.gov/automotive-trends)).
+- **All charts** were made by our group from the dataset above. Code: [GitHub repository](https://github.com/Andy-Hui05/is445_demo).
+"""
 )
-color = alt.Color("Bldg Status:N", scale=scale)
-#------INTERACTIVITY----------
-# We create two selections:
-# - a brush that is active on the top panel
-brush = alt.selection_interval(encodings=["x"])
-# - a multi-click that is active on the bottom panel
-click = alt.selection_point(encodings=["y"])
-leg = alt.selection_point(fields=["Bldg Status"], bind="legend")
-#-----PLOT 1-----------
-points = (
-    alt.Chart(source)
-    .mark_circle(opacity = 0.6)
-    .encode(
-        alt.X("Year Constructed:Q", title = "Year Constructed", scale = alt.Scale(zero=False), axis = alt.Axis(format="d")),
-        alt.Y(
-            "Square Footage:Q",
-            title="Square Footage (sq ft)",
-            scale=alt.Scale(type = "log", domain=[5, 1500000]),
-            axis=alt.Axis(values = [10, 100, 1000, 10000, 100000, 1000000]),
-        ),
-        color = alt.condition(brush, color, alt.value("lightgray")),
-        opacity = alt.condition(leg, alt.value(0.8), alt.value(0.05)),
-        order = alt.Order("Bldg Status:N", sort = "descending")
-    )
-    .transform_filter("datum['Year Constructed'] > 1700 && datum['Square Footage'] > 0")
-    .properties(title = "Name", width = 550, height = 300)
-    .add_params(brush, leg)
-)
-
-st.altair_chart(points, width="stretch")
-
-#describes what features you are highlighting with your viz,
-#the design choices you made (choices of scales, marks, colors, etc) to 
-#visualize your data appropriately, and what you would like to change if 
-#you had more time
-
-st.text("...")
-#----PLOT 2------------
-bars = (
-    alt.Chart(source)
-    .mark_bar()
-    .encode(
-        x = alt.X("count()", title="Number of Buildings"),
-        y = alt.Y("Usage Description:N", sort = "-x"),
-        opacity = alt.condition(click, alt.value(1), alt.value(0.3)),
-    )
-    .properties(title = "Name", width = 550)
-    .add_params(click)
-)
-
-st.altair_chart(bars, width="stretch")
-
-#describes what features you are highlighting with your viz,
-#the design choices you made (choices of scales, marks, colors, etc) to 
-#visualize your data appropriately, and what you would like to change if 
-#you had more time
-st.text("...")
