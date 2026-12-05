@@ -331,3 +331,4 @@ chart = alt.vconcat(
     class_histogram,
     weight_compare
 ).resolve_legend(color="independent", size="independent")
+st.altair_chart(chart, use_container_width=False)
