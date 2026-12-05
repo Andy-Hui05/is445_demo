@@ -346,33 +346,25 @@ st.write("Those pieces of the sky are meteorites, rocks which have survived the 
          "and the list has been made available from NASA’s open data portal. This article uses that list to ask a few simple questions: where on Earth do we find them? What are they made of? And how much do they weigh compared to the things we all know?"
          "Let's start our spatial exploration with a map with meteorite landings defined by country, quantity, and weight. Going forward, we will closely look at what the countries that have the most meteorite landings are, what the materials these meteorites are made of, and what their mass is.")
 
-st.altair_chart(chart, use_container_width=False)
-
 st.title("Map of Meteorite Landings: Country, Weight, Type, and Count")
 st.write("Use the year slider to travel through time and the type buttons to pick a kind of meteorite. "
          "Each dot is one meteorite, and bigger dots are heavier ones. Notice that the dots are not spread evenly. "
          "Each dot is a rock someone found and wrote down, not a rock that fell there, so a map of dots is really a map "
          "of where people were looking.")
 
+st.altair_chart(chart, use_container_width=False)
+
 st.altair_chart(chart2, use_container_width=False)
 
-#st.title("Top 20 Countries with the most Meteorite Landings")
-#st.write("")
-
-st.altair_chart(chart3, use_container_width=False)
-
-st.title("Meteorites by Material")
 st.write("Most meteorites are small. Half weigh under 33 grams (hold a few coins in your hand), "
          "two thirds weigh under 100 grams, and only about 3% weigh more than 10 kilograms. "
          "Over 9 in 10 are the stony kind we call chondrites. Iron meteorites are different: they are heavy lumps of metal, "
          "and the five biggest on record are all iron, led by Hoba in Namibia at about 60,000 kg.")
 
+st.altair_chart(chart3, use_container_width=False)
+
 st.title("Citations:")
-st.write("1. Natural Earth. (2026). Admin 0 – countries (1:50m scale) [Data set]."
-         "Link: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries/"
-
-         "2. United States Environmental Protection Agency. (2026). The 2025 EPA automotive trends report. https://www.epa.gov/system/files/documents/2026-02/420r26001.pdf"
-
-         "3. United States Mint. (2026, December 4). Coin specifications. https://www.usmint.gov/learn/coins-and-medals/circulating-coins/coin-specifications#accordion-3127aa5d11-item-479db47e12"
-
-        "4. Weisberg, M. K., McCoy, T. J., & Krot, A. N. (2006). Systematics and evaluation of meteorite classification. In Lauretta, D. S. & McSween, H. Y. Jr. (Eds.), Meteorites and the Early Solar System II. (pp. 19–52). University of Arizona Press. Link: https://web.pdx.edu/~ruzickaa/meteorites/papers/WeisbergEtal2006-classification.pdf")
+st.write("1. Natural Earth. (2026). Admin 0 – countries (1:50m scale) [Data set]. Link: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries/")
+st.write("2. United States Environmental Protection Agency. (2026). The 2025 EPA automotive trends report. https://www.epa.gov/system/files/documents/2026-02/420r26001.pdf")
+st.write("3. United States Mint. (2026, December 4). Coin specifications. https://www.usmint.gov/learn/coins-and-medals/circulating-coins/coin-specifications#accordion-3127aa5d11-item-479db47e12")
+st.write("4. Weisberg, M. K., McCoy, T. J., & Krot, A. N. (2006). Systematics and evaluation of meteorite classification. In Lauretta, D. S. & McSween, H. Y. Jr. (Eds.), Meteorites and the Early Solar System II. (pp. 19–52). University of Arizona Press. Link: https://web.pdx.edu/~ruzickaa/meteorites/papers/WeisbergEtal2006-classification.pdf")
