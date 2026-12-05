@@ -325,10 +325,18 @@ chart = alt.vconcat(
     year_slider_chart,
     stats_row,
     map_chart,
-    slider_countries,
+    slider_countries
+).resolve_legend(color="independent", size="independent")
+
+chart2 = alt.vconcat(
     country_bar,
     slider_materials,
     class_histogram,
     weight_compare
 ).resolve_legend(color="independent", size="independent")
+
 st.altair_chart(chart, use_container_width=False)
+
+st.write("Testing to see if writing is displayed")
+
+st.altair_chart(chart2, use_container_width=False)
