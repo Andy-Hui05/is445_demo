@@ -324,16 +324,24 @@ country_selection
 chart = alt.vconcat(
     year_slider_chart,
     stats_row,
-    map_chart,
-    slider_countries
+    map_chart
 ).resolve_legend(color="independent", size="independent")
 
 chart2 = alt.vconcat(
+    slider_countries,
     country_bar,
     slider_materials,
     class_histogram,
     weight_compare
 ).resolve_legend(color="independent", size="independent")
+
+st.title(" Pieces of the Sky"
+        "Group: Ananya Kavatekar, Andy Hui, Daria Meshcheriakova, George Lu")
+
+st.write("Those pieces of the sky are meteorites, rocks which have survived the fall from space to end up on Earth. As they fall, they form fireballs in the sky called meteors, "
+         "but only the rock which lands on the ground is the actual meteorite. In some cases, these rocks even come from as nearby as the Moon and Mars. Over the years, The Meteoritical Society has documented 45,716 such meteorites, "
+         "and the list has been made available from NASA’s open data portal. This article uses that list to ask a few simple questions: where on Earth do we find them? What are they made of? And how much do they weigh compared to the things we all know?"
+         "Let's start our spatial exploration with a map with meteorite landings defined by country, quantity, and weight. Going forward, we will closely look at what the countries that have the most meteorite landings are, what the materials these meteorites are made of, and what their mass is.")
 
 st.altair_chart(chart, use_container_width=False)
 
