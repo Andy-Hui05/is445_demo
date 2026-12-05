@@ -329,11 +329,11 @@ chart = alt.vconcat(
 
 chart2 = alt.vconcat(
     slider_countries,
-    country_bar,
-    slider_materials,
+    country_bar
 ).resolve_legend(color="independent", size="independent")
 
 chart3 = alt.vconcat(
+    slider_materials,
     class_histogram,
     weight_compare
 ).resolve_legend(color="independent", size="independent")
